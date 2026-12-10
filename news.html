@@ -1,0 +1,368 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>الأخبار والإعلانات — مدرسة القويسمة الثانوية الشاملة للبنين</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+  <style>
+    .news-reader-toolbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-bottom: 16px;
+      padding: 12px 16px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+    }
+
+    .quick-cat-pills {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+
+    .cat-pill-btn {
+      background: var(--surface-tint);
+      color: var(--ink);
+      border: 1px solid var(--border);
+      padding: 7px 15px;
+      border-radius: 999px;
+      font-family: inherit;
+      font-size: 0.92rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+    }
+
+    .cat-pill-btn:hover,
+    .cat-pill-btn.active {
+      background: var(--emerald);
+      border-color: var(--emerald);
+      color: #ffffff;
+    }
+
+    .reader-actions-group {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    /* تمرير داخلي لقائمة الأخبار فقط مع بقاء باقي الواجهة ثابتة */
+    #newsList.readable-feed {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
+      gap: 18px;
+      margin-bottom: 34px;
+      max-height: min(74dvh, 860px);
+      overflow-y: auto;
+      padding: 16px;
+      scroll-behavior: smooth;
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      background: var(--surface-tint);
+    }
+
+    #newsList.readable-feed.full-reading-mode {
+      max-height: none;
+      overflow-y: visible;
+    }
+
+    #newsList.readable-feed .panel {
+      max-width: 100%;
+      padding: 24px 28px;
+      flex-shrink: 0;
+      background: #ffffff;
+      border-right-width: 6px;
+    }
+
+    #newsList.readable-feed .panel h3,
+    #newsList.readable-feed .panel h4 {
+      font-size: clamp(1.24rem, 1.8vw, 1.5rem);
+      font-weight: 800;
+      line-height: 1.45;
+      color: var(--ink);
+      margin-bottom: 10px;
+    }
+
+    #newsList.readable-feed .panel p {
+      font-size: 1.08rem;
+      line-height: 1.88;
+      color: var(--ink);
+      max-width: 82ch;
+      margin-top: 8px;
+    }
+
+    #newsList.readable-feed.large-font .panel p {
+      font-size: 1.22rem;
+      line-height: 1.95;
+    }
+
+    #newsList.readable-feed .panel .chip {
+      font-size: 0.88rem;
+      padding: 5px 12px;
+    }
+
+    /* إخفاء أزرار التعديل والحذف والتثبيت تلقائياً عن غير المعلم/الإدارة بدون أي بطء */
+    body.guest-viewer #newsList .action-row,
+    body.guest-viewer #newsList button:not(.open-reader-btn),
+    body.guest-viewer #newsList .btn-danger,
+    body.guest-viewer #newsList .btn-gold {
+      display: none !important;
+    }
+
+    body.guest-viewer #newsList .reader-only-row {
+      display: flex !important;
+      margin-top: 14px;
+    }
+
+    @media (max-width: 680px) {
+      #newsList.readable-feed {
+        max-height: 76dvh;
+        padding: 12px;
+      }
+
+      #newsList.readable-feed .panel {
+        padding: 18px 16px;
+      }
+    }
+  </style>
+</head>
+<body class="guest-viewer">
+  <header></header>
+
+  <div id="pinnedBannerContainer"></div>
+
+  <section class="hero-banner">
+    <div class="container">
+      <h1>الأخبار والإعلانات الرسمية</h1>
+      <p>متابعة الإعلانات المدرسية ومواعيد الامتحانات والأنشطة الرسمية للمدرسة بأسلوب واضح ومريح لقراءة جميع الأخبار.</p>
+    </div>
+  </section>
+
+  <main class="container">
+    <div class="panel" style="margin-bottom:18px;">
+      <div class="fields">
+        <div>
+          <label for="newsSearch">بحث في الأخبار</label>
+          <input id="newsSearch" placeholder="ابحث بالعنوان أو النص..." />
+        </div>
+        <div>
+          <label for="newsCategory">التصنيف</label>
+          <select id="newsCategory">
+            <option value="all">جميع التصنيفات</option>
+            <option value="إعلان رسمي">إعلان رسمي</option>
+            <option value="امتحانات">امتحانات</option>
+            <option value="أنشطة طلابية">أنشطة طلابية</option>
+          </select>
+        </div>
+        <div>
+          <label for="newsStatusFilter">الحالة</label>
+          <select id="newsStatusFilter">
+            <option value="active">الفعّالة</option>
+            <option value="archived">المؤرشفة / منتهية الصلاحية</option>
+            <option value="all">الكل</option>
+          </select>
+        </div>
+      </div>
+    </div>
+
+    <div class="news-reader-toolbar">
+      <div class="quick-cat-pills" role="group" aria-label="تصفية سريعة حسب التصنيف">
+        <button type="button" class="cat-pill-btn active" data-cat-pill="all">الكل</button>
+        <button type="button" class="cat-pill-btn" data-cat-pill="إعلان رسمي">إعلان رسمي</button>
+        <button type="button" class="cat-pill-btn" data-cat-pill="امتحانات">امتحانات</button>
+        <button type="button" class="cat-pill-btn" data-cat-pill="أنشطة طلابية">أنشطة طلابية</button>
+      </div>
+
+      <div class="reader-actions-group">
+        <button type="button" class="btn btn-sm" id="toggleFullReadingBtn">قراءة الكل متواصلاً</button>
+        <button type="button" class="btn btn-sm btn-ghost" id="toggleFontSizeBtn">تكبير الخط</button>
+        <div class="counter-pill" id="newsResultsCount" style="margin-top:0;">الأخبار</div>
+      </div>
+    </div>
+
+    <div id="newsList" class="readable-feed"></div>
+  </main>
+
+  <!-- نافذة قراءة الخبر أو الإعلان الكامل -->
+  <div class="modal-overlay" id="newsReaderModal" role="dialog" aria-modal="true" aria-labelledby="readerModalTitle">
+    <div class="modal-card">
+      <div class="modal-top">
+        <h3 id="readerModalTitle">تفاصيل الخبر</h3>
+        <button type="button" class="btn btn-ghost btn-sm" id="closeReaderModalBtn">إغلاق</button>
+      </div>
+      <div id="readerModalMeta" style="margin-bottom:14px;"></div>
+      <div id="readerModalBody" class="doc-preview"></div>
+      <div class="action-row" style="margin-top:18px;">
+        <button type="button" class="btn btn-sm" onclick="window.print()">طباعة الإعلان</button>
+      </div>
+    </div>
+  </div>
+
+  <footer>
+    <div class="container">
+      <p>مدرسة القويسمة الثانوية الشاملة للبنين — إعداد الطالب نعيم غنايم</p>
+    </div>
+  </footer>
+
+  <script src="app.js"></script>
+  <script>
+    (function () {
+      // التحقق السريع لمرة واحدة هل المستخدم معلم/إدارة مسجل الدخول
+      function checkTeacherAuth() {
+        try {
+          if (window.isTeacherLoggedIn === true || window.currentTeacher || window.teacherSession) {
+            return true;
+          }
+          const keys = [
+            "teacherLoggedIn",
+            "isTeacher",
+            "teacherAuth",
+            "currentTeacher",
+            "loggedInTeacher",
+            "adminLoggedIn",
+            "isAdmin"
+          ];
+          for (let i = 0; i < keys.length; i++) {
+            const v1 = localStorage.getItem(keys[i]);
+            const v2 = sessionStorage.getItem(keys[i]);
+            if (
+              v1 === "true" ||
+              v2 === "true" ||
+              (v1 && v1 !== "false" && v1 !== "null") ||
+              (v2 && v2 !== "false" && v2 !== "null")
+            ) {
+              return true;
+            }
+          }
+        } catch (e) {}
+        return false;
+      }
+
+      if (checkTeacherAuth()) {
+        document.body.classList.remove("guest-viewer");
+      }
+
+      const catSelect = document.getElementById("newsCategory");
+      const searchInput = document.getElementById("newsSearch");
+      const statusSelect = document.getElementById("newsStatusFilter");
+      const newsList = document.getElementById("newsList");
+      const countPill = document.getElementById("newsResultsCount");
+      const pills = document.querySelectorAll("[data-cat-pill]");
+      const toggleFullBtn = document.getElementById("toggleFullReadingBtn");
+      const toggleFontBtn = document.getElementById("toggleFontSizeBtn");
+      const readerModal = document.getElementById("newsReaderModal");
+      const closeModalBtn = document.getElementById("closeReaderModalBtn");
+
+      function updateUIState() {
+        if (!newsList) return;
+        const cards = newsList.querySelectorAll(".panel");
+        if (countPill) {
+          countPill.textContent = "عدد الأخبار: " + cards.length;
+        }
+        cards.forEach(function (card) {
+          if (card.dataset.readerReady === "1") return;
+          card.dataset.readerReady = "1";
+          const titleEl = card.querySelector("h3, h4");
+          const pEls = card.querySelectorAll("p");
+          if (!titleEl || !pEls.length) return;
+
+          const row = document.createElement("div");
+          row.className = "action-row reader-only-row";
+          row.style.marginTop = "14px";
+
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "btn btn-sm btn-ghost open-reader-btn";
+          btn.textContent = "قراءة التفاصيل كاملة";
+          btn.addEventListener("click", function () {
+            document.getElementById("readerModalTitle").textContent = titleEl.textContent.trim();
+            const chips = Array.from(card.querySelectorAll(".chip")).map(function (c) {
+              return c.outerHTML;
+            }).join(" ");
+            document.getElementById("readerModalMeta").innerHTML = chips;
+            document.getElementById("readerModalBody").textContent = Array.from(pEls)
+              .map(function (p) { return p.textContent.trim(); })
+              .filter(Boolean)
+              .join("\n\n");
+            readerModal.classList.add("open");
+          });
+
+          row.appendChild(btn);
+          card.appendChild(row);
+        });
+      }
+
+      pills.forEach(function (btn) {
+        btn.addEventListener("click", function () {
+          if (!catSelect) return;
+          catSelect.value = btn.getAttribute("data-cat-pill");
+          catSelect.dispatchEvent(new Event("change", { bubbles: true }));
+          pills.forEach(function (b) {
+            b.classList.toggle("active", b === btn);
+          });
+          setTimeout(updateUIState, 30);
+        });
+      });
+
+      if (catSelect) {
+        catSelect.addEventListener("change", function () {
+          const val = catSelect.value;
+          pills.forEach(function (b) {
+            b.classList.toggle("active", b.getAttribute("data-cat-pill") === val);
+          });
+          setTimeout(updateUIState, 30);
+        });
+      }
+
+      if (searchInput) {
+        searchInput.addEventListener("input", function () {
+          setTimeout(updateUIState, 30);
+        });
+      }
+
+      if (statusSelect) {
+        statusSelect.addEventListener("change", function () {
+          setTimeout(updateUIState, 30);
+        });
+      }
+
+      if (toggleFullBtn && newsList) {
+        toggleFullBtn.addEventListener("click", function () {
+          const isFull = newsList.classList.toggle("full-reading-mode");
+          toggleFullBtn.textContent = isFull ? "العودة لصندوق التمرير الثابت" : "قراءة الكل متواصلاً";
+        });
+      }
+
+      if (toggleFontBtn && newsList) {
+        toggleFontBtn.addEventListener("click", function () {
+          const isLarge = newsList.classList.toggle("large-font");
+          toggleFontBtn.textContent = isLarge ? "الخط العادي" : "تكبير الخط";
+        });
+      }
+
+      if (closeModalBtn && readerModal) {
+        closeModalBtn.addEventListener("click", function () {
+          readerModal.classList.remove("open");
+        });
+        readerModal.addEventListener("click", function (e) {
+          if (e.target === readerModal) readerModal.classList.remove("open");
+        });
+      }
+
+      window.addEventListener("DOMContentLoaded", function () {
+        setTimeout(updateUIState, 50);
+      });
+    })();
+  </script>
+</body>
+</html>

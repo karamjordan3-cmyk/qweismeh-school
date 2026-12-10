@@ -1,0 +1,525 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>أوراق العمل والامتحانات — مدرسة القويسمة الثانوية الشاملة للبنين</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+  <style>
+    .files-reader-toolbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-bottom: 16px;
+      padding: 12px 16px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+    }
+
+    .quick-type-pills {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+
+    .type-pill-btn {
+      background: var(--surface-tint);
+      color: var(--ink);
+      border: 1px solid var(--border);
+      padding: 7px 15px;
+      border-radius: 999px;
+      font-family: inherit;
+      font-size: 0.92rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+    }
+
+    .type-pill-btn:hover,
+    .type-pill-btn.active {
+      background: var(--emerald);
+      border-color: var(--emerald);
+      color: #ffffff;
+    }
+
+    .files-actions-group {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    /* شبكة بوكسين فقط في كل صف والباقي ينزل تحتهم */
+    #filesList.student-files-feed {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      align-items: stretch;
+      gap: 18px;
+      margin-bottom: 34px;
+      max-height: min(74dvh, 860px);
+      overflow-y: auto;
+      padding: 16px;
+      scroll-behavior: smooth;
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      background: var(--surface-tint);
+    }
+
+    #filesList.student-files-feed.full-reading-mode {
+      max-height: none;
+      overflow-y: visible;
+    }
+
+    /* توحيد شكل جميع البكسات على نمط بكسات الامتحانات */
+    #filesList.student-files-feed .panel {
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      height: 100%;
+      padding: 22px 24px;
+      background: #ffffff;
+      border: 1px solid var(--border);
+      border-right: 5px solid var(--navy);
+      border-radius: var(--radius);
+      box-shadow: 0 4px 16px rgba(15, 41, 66, 0.05);
+      transform: none;
+    }
+
+    #filesList.student-files-feed .panel:hover {
+      transform: none;
+      box-shadow: 0 8px 22px rgba(15, 41, 66, 0.08);
+      border-right-color: var(--emerald);
+    }
+
+    #filesList.student-files-feed .panel h3,
+    #filesList.student-files-feed .panel h4 {
+      font-size: 1.18rem;
+      font-weight: 800;
+      line-height: 1.45;
+      color: var(--ink);
+      margin-top: 8px;
+      margin-bottom: 8px;
+    }
+
+    #filesList.student-files-feed .panel p {
+      font-size: 0.98rem;
+      line-height: 1.75;
+      color: var(--muted);
+      margin-top: 4px;
+    }
+
+    #filesList.student-files-feed.large-font .panel p {
+      font-size: 1.12rem;
+      line-height: 1.85;
+    }
+
+    #filesList.student-files-feed .panel .chip {
+      font-size: 0.84rem;
+      padding: 4px 11px;
+    }
+
+    #filesList.student-files-feed .action-row {
+      margin-top: auto;
+      padding-top: 12px;
+      border-top: 1px solid var(--border);
+    }
+
+    #filesList.student-files-feed .panel.filtered-out-card {
+      display: none !important;
+    }
+
+    /* إخفاء أزرار الحذف والإدارة عن الطالب/الزائر وإبقاء المعاينة والتحميل فقط */
+    body.guest-viewer #filesList .btn-danger,
+    body.guest-viewer #filesList .btn-gold {
+      display: none !important;
+    }
+
+    #filePreviewModal .modal-card {
+      width: min(880px, 96%);
+      max-height: 90dvh;
+      overflow-y: auto;
+      padding: 24px 28px;
+    }
+
+    .preview-frame-box {
+      width: 100%;
+      min-height: 420px;
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      background: #ffffff;
+    }
+
+    .preview-image-box {
+      max-width: 100%;
+      max-height: 65dvh;
+      display: block;
+      margin: 0 auto;
+      border-radius: var(--radius);
+      border: 1px solid var(--border);
+    }
+
+    @media (max-width: 720px) {
+      #filesList.student-files-feed {
+        grid-template-columns: 1fr;
+        max-height: 76dvh;
+        padding: 12px;
+      }
+
+      #filesList.student-files-feed .panel {
+        padding: 18px 16px;
+      }
+    }
+  </style>
+</head>
+<body class="guest-viewer">
+  <header></header>
+
+  <div id="pinnedBannerContainer"></div>
+
+  <section class="hero-banner">
+    <div class="container">
+      <h1>أوراق العمل والامتحانات والملخصات</h1>
+      <p>مدرسة القويسمة الثانوية الشاملة للبنين — مكتبة رقمية منظمة تتيح للطالب تصفح ومعاينة وتحميل أوراق العمل ونماذج الامتحانات والملخصات بسهولة تامة.</p>
+    </div>
+  </section>
+
+  <main class="container">
+    <div class="panel" style="margin-bottom:18px;">
+      <h2 style="margin-bottom:12px;">بنك أوراق العمل والامتحانات والملخصات</h2>
+      <div class="fields">
+        <div>
+          <label for="fileSearch">بحث بالعنوان أو المعلم أو المادة أو الملف</label>
+          <input id="fileSearch" placeholder="ابحث هنا..." />
+        </div>
+        <div>
+          <label for="fileTrackFilter">الصف والمسار</label>
+          <select id="fileTrackFilter">
+            <option value="all">جميع الصفوف والمسارات</option>
+            <option value="نظام الحقول">نظام الحقول</option>
+            <option value="برنامج BTEC – الصف العاشر | التخصص: الأعمال (Business)">برنامج BTEC – الصف العاشر | التخصص: الأعمال (Business)</option>
+            <option value="برنامج BTEC – الصف العاشر | التخصص: تكنولوجيا المعلومات (Information Technology)">برنامج BTEC – الصف العاشر | التخصص: تكنولوجيا المعلومات (Information Technology)</option>
+            <option value="برنامج BTEC – الصف الأول الثانوي | التخصص: الأعمال (Business)">برنامج BTEC – الصف الأول الثانوي | التخصص: الأعمال (Business)</option>
+            <option value="برنامج BTEC – الصف الأول الثانوي | التخصص: تكنولوجيا المعلومات (Information Technology)">برنامج BTEC – الصف الأول الثانوي | التخصص: تكنولوجيا المعلومات (Information Technology)</option>
+            <option value="برنامج BTEC – الصف الثاني الثانوي | التخصص: الأعمال (Business)">برنامج BTEC – الصف الثاني الثانوي | التخصص: الأعمال (Business)</option>
+            <option value="برنامج BTEC – الصف الثاني الثانوي | التخصص: تكنولوجيا المعلومات (Information Technology)">برنامج BTEC – الصف الثاني الثانوي | التخصص: تكنولوجيا المعلومات (Information Technology)</option>
+          </select>
+        </div>
+        <div>
+          <label for="fileTypeFilter">النوع</label>
+          <select id="fileTypeFilter">
+            <option value="all">كل الأنواع</option>
+            <option value="ورقة عمل">ورقة عمل</option>
+            <option value="امتحان">امتحان</option>
+            <option value="ملخص">ملخص</option>
+          </select>
+        </div>
+      </div>
+    </div>
+
+    <div class="files-reader-toolbar">
+      <div class="quick-type-pills" role="group" aria-label="تصفية سريعة حسب النوع">
+        <button type="button" class="type-pill-btn active" data-type-pill="all">الكل</button>
+        <button type="button" class="type-pill-btn" data-type-pill="ورقة عمل">أوراق العمل</button>
+        <button type="button" class="type-pill-btn" data-type-pill="امتحان">الامتحانات</button>
+        <button type="button" class="type-pill-btn" data-type-pill="ملخص">الملخصات</button>
+      </div>
+
+      <div class="files-actions-group">
+        <button type="button" class="btn btn-sm" id="toggleAllFilesBtn">عرض الكل متواصلاً</button>
+        <button type="button" class="btn btn-sm btn-ghost" id="toggleFilesFontBtn">تكبير الخط</button>
+        <div class="counter-pill" id="filesResultsCount" style="margin-top:0;">الملفات</div>
+      </div>
+    </div>
+
+    <div id="filesList" class="student-files-feed"></div>
+  </main>
+
+  <div class="modal-overlay" id="filePreviewModal" role="dialog" aria-modal="true" aria-labelledby="previewModalTitle">
+    <div class="modal-card">
+      <div class="modal-top">
+        <h3 id="previewModalTitle">معاينة الملف</h3>
+        <button type="button" class="btn btn-ghost btn-sm" id="closePreviewModalBtn">إغلاق</button>
+      </div>
+      <div id="previewModalMeta" style="margin-bottom:12px;"></div>
+      <div id="previewModalBody" class="doc-preview" style="font-size:1.05rem;line-height:1.85;"></div>
+      <div class="action-row" style="margin-top:16px;" id="previewModalActions">
+        <button type="button" class="btn btn-sm btn-ghost" onclick="window.print()">طباعة</button>
+      </div>
+    </div>
+  </div>
+
+  <footer>
+    <div class="container">
+      <p>مدرسة القويسمة الثانوية الشاملة للبنين — إعداد الطالب كرم هاني حسين عبدالله • إعداد الطالب نعيم وسام نعيم غنايم</p>
+    </div>
+  </footer>
+
+  <script src="app.js"></script>
+  <script>
+    (function () {
+      const searchInput = document.getElementById("fileSearch");
+      const trackSelect = document.getElementById("fileTrackFilter");
+      const typeSelect = document.getElementById("fileTypeFilter");
+      const filesList = document.getElementById("filesList");
+      const countPill = document.getElementById("filesResultsCount");
+      const typePills = document.querySelectorAll("[data-type-pill]");
+      const toggleAllBtn = document.getElementById("toggleAllFilesBtn");
+      const toggleFontBtn = document.getElementById("toggleFilesFontBtn");
+      const previewModal = document.getElementById("filePreviewModal");
+      const closePreviewBtn = document.getElementById("closePreviewModalBtn");
+      const previewTitle = document.getElementById("previewModalTitle");
+      const previewMeta = document.getElementById("previewModalMeta");
+      const previewBody = document.getElementById("previewModalBody");
+      const previewActions = document.getElementById("previewModalActions");
+
+      function normalizeTypeLabel(raw) {
+        const s = (raw || "").trim();
+        if (s.includes("امتحان")) return "امتحان";
+        if (s.includes("ملخص")) return "ملخص";
+        if (s.includes("ورقة عمل") || s.includes("أوراق العمل")) return "ورقة عمل";
+        return "";
+      }
+
+      function getCardType(card) {
+        const attrType = normalizeTypeLabel(card.getAttribute("data-type") || "");
+        if (attrType) return attrType;
+
+        const firstChip = card.querySelector(".chip");
+        const chipType = normalizeTypeLabel(firstChip ? firstChip.textContent : "");
+        if (chipType) return chipType;
+
+        const allChips = Array.from(card.querySelectorAll(".chip"));
+        for (let i = 0; i < allChips.length; i++) {
+          const t = normalizeTypeLabel(allChips[i].textContent || "");
+          if (t) return t;
+        }
+        return "";
+      }
+
+      function applyTypeFilterAndCount() {
+        if (!filesList) return;
+        const selectedType = typeSelect ? typeSelect.value : "all";
+        const cards = Array.from(filesList.querySelectorAll(".panel"));
+        let visibleCount = 0;
+
+        cards.forEach(function (card) {
+          if (!selectedType || selectedType === "all") {
+            card.classList.remove("filtered-out-card");
+            visibleCount++;
+            return;
+          }
+
+          const cardType = getCardType(card);
+          const matches = cardType === selectedType;
+          card.classList.toggle("filtered-out-card", !matches);
+          if (matches) visibleCount++;
+        });
+
+        if (countPill) {
+          countPill.textContent = "عدد الملفات: " + visibleCount;
+        }
+      }
+
+      function syncPillStates() {
+        const currentVal = typeSelect ? typeSelect.value : "all";
+        typePills.forEach(function (b) {
+          b.classList.toggle("active", b.getAttribute("data-type-pill") === currentVal);
+        });
+      }
+
+      function findStoredFileRecord(titleText, card) {
+        try {
+          const itemId =
+            card.getAttribute("data-id") ||
+            (card.querySelector("[data-id]") && card.querySelector("[data-id]").getAttribute("data-id"));
+
+          for (let i = 0; i < localStorage.length; i++) {
+            const key = localStorage.key(i);
+            const raw = localStorage.getItem(key);
+            if (!raw || raw[0] !== "[") continue;
+            const arr = JSON.parse(raw);
+            if (!Array.isArray(arr) || !arr.length) continue;
+
+            const found = arr.find(function (item) {
+              if (!item || typeof item !== "object") return false;
+              if (itemId && String(item.id) === String(itemId)) return true;
+              const t = (item.title || item.name || "").trim();
+              return t && t === titleText;
+            });
+            if (found) return found;
+          }
+        } catch (e) {}
+        return null;
+      }
+
+      function openCardPreview(card) {
+        if (!previewModal || !card) return;
+        const heading = card.querySelector("h3, h4");
+        const titleText = heading ? heading.textContent.trim() : "معاينة الملف";
+        const chipsHtml = Array.from(card.querySelectorAll(".chip"))
+          .map(function (c) { return c.outerHTML; })
+          .join(" ");
+        const paragraphsText = Array.from(card.querySelectorAll("p"))
+          .map(function (p) { return p.textContent.trim(); })
+          .filter(Boolean)
+          .join("\n\n");
+
+        const record = findStoredFileRecord(titleText, card);
+        const downloadBtnInCard = Array.from(card.querySelectorAll("a, button")).find(function (el) {
+          return (el.textContent || "").includes("تحميل");
+        });
+
+        previewTitle.textContent = titleText;
+        previewMeta.innerHTML = chipsHtml;
+        previewBody.innerHTML = "";
+
+        const fileUrl = record && (record.fileData || record.dataUrl || record.url || record.fileUrl || record.attachmentData);
+        const fileName = (record && (record.fileName || record.attachmentName)) || "";
+        const textBody = (record && (record.content || record.body || record.text || record.description || record.notes)) || paragraphsText;
+
+        if (fileUrl && typeof fileUrl === "string") {
+          const lower = (fileName + " " + fileUrl).toLowerCase();
+          if (lower.includes("application/pdf") || lower.endsWith(".pdf")) {
+            const iframe = document.createElement("iframe");
+            iframe.src = fileUrl;
+            iframe.className = "preview-frame-box";
+            iframe.title = titleText;
+            previewBody.appendChild(iframe);
+          } else if (
+            lower.includes("image/") ||
+            lower.endsWith(".png") ||
+            lower.endsWith(".jpg") ||
+            lower.endsWith(".jpeg") ||
+            lower.endsWith(".webp")
+          ) {
+            const img = document.createElement("img");
+            img.src = fileUrl;
+            img.alt = titleText;
+            img.className = "preview-image-box";
+            previewBody.appendChild(img);
+          } else {
+            const info = document.createElement("div");
+            info.style.whiteSpace = "pre-wrap";
+            info.textContent =
+              textBody +
+              "\n\n📎 الملف المرفق: " +
+              (fileName || "ملف مرفق") +
+              "\n(ملفات Word والمستندات المكتبية تُفتح بعد تحميلها مباشرة على جهازك).";
+            previewBody.appendChild(info);
+          }
+        } else {
+          const textDiv = document.createElement("div");
+          textDiv.style.whiteSpace = "pre-wrap";
+          textDiv.textContent = textBody || "لا يوجد نص إضافي للمعاينة.";
+          previewBody.appendChild(textDiv);
+        }
+
+        const oldDl = previewActions.querySelector(".modal-dl-btn");
+        if (oldDl) oldDl.remove();
+
+        if (fileUrl && typeof fileUrl === "string") {
+          const dlLink = document.createElement("a");
+          dlLink.href = fileUrl;
+          dlLink.download = fileName || titleText;
+          dlLink.className = "btn btn-sm modal-dl-btn";
+          dlLink.textContent = "تحميل الملف";
+          previewActions.prepend(dlLink);
+        } else if (downloadBtnInCard) {
+          const dlProxy = document.createElement("button");
+          dlProxy.type = "button";
+          dlProxy.className = "btn btn-sm modal-dl-btn";
+          dlProxy.textContent = "تحميل الملف";
+          dlProxy.addEventListener("click", function () {
+            downloadBtnInCard.click();
+          });
+          previewActions.prepend(dlProxy);
+        }
+
+        previewModal.classList.add("open");
+      }
+
+      if (filesList) {
+        filesList.addEventListener("click", function (e) {
+          const btn = e.target.closest("button, a");
+          if (!btn) return;
+          const label = (btn.textContent || "").trim();
+          if (label.includes("معاينة")) {
+            e.preventDefault();
+            const card = btn.closest(".panel");
+            if (card) openCardPreview(card);
+          }
+        });
+
+        const observer = new MutationObserver(function () {
+          applyTypeFilterAndCount();
+        });
+        observer.observe(filesList, { childList: true, subtree: true });
+      }
+
+      if (closePreviewBtn && previewModal) {
+        closePreviewBtn.addEventListener("click", function () {
+          previewModal.classList.remove("open");
+        });
+        previewModal.addEventListener("click", function (e) {
+          if (e.target === previewModal) previewModal.classList.remove("open");
+        });
+      }
+
+      typePills.forEach(function (btn) {
+        btn.addEventListener("click", function () {
+          if (!typeSelect) return;
+          typeSelect.value = btn.getAttribute("data-type-pill");
+          typeSelect.dispatchEvent(new Event("change", { bubbles: true }));
+          syncPillStates();
+          applyTypeFilterAndCount();
+        });
+      });
+
+      if (typeSelect) {
+        typeSelect.addEventListener("change", function () {
+          syncPillStates();
+          applyTypeFilterAndCount();
+        });
+      }
+
+      if (searchInput) {
+        searchInput.addEventListener("input", function () {
+          setTimeout(applyTypeFilterAndCount, 20);
+        });
+      }
+
+      if (trackSelect) {
+        trackSelect.addEventListener("change", function () {
+          setTimeout(applyTypeFilterAndCount, 20);
+        });
+      }
+
+      if (toggleAllBtn && filesList) {
+        toggleAllBtn.addEventListener("click", function () {
+          const isFull = filesList.classList.toggle("full-reading-mode");
+          toggleAllBtn.textContent = isFull ? "العودة لصندوق التمرير الثابت" : "عرض الكل متواصلاً";
+        });
+      }
+
+      if (toggleFontBtn && filesList) {
+        toggleFontBtn.addEventListener("click", function () {
+          const isLarge = filesList.classList.toggle("large-font");
+          toggleFontBtn.textContent = isLarge ? "الخط العادي" : "تكبير الخط";
+        });
+      }
+
+      window.addEventListener("DOMContentLoaded", function () {
+        syncPillStates();
+        setTimeout(applyTypeFilterAndCount, 60);
+      });
+    })();
+  </script>
+</body>
+</html>

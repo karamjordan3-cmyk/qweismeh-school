@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>بوابة المعلمين — مدرسة القويسمة الثانوية الشاملة للبنين</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+  <style>
+    body.teacher-page {
+      min-height: 100dvh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    body.teacher-page > main.container {
+      flex: 1 0 auto;
+      width: 100%;
+      margin-top: 24px;
+      margin-bottom: 24px;
+    }
+
+    body.teacher-page > footer {
+      margin-top: auto;
+    }
+
+    .teacher-login-wrap {
+      max-width: 520px;
+      margin-inline: auto;
+      margin-top: 24px;
+      width: 100%;
+    }
+
+    .teacher-login-wrap .panel {
+      padding: 24px 26px;
+    }
+
+    .demo-accounts-box {
+      margin-top: 14px;
+      padding-top: 12px;
+      border-top: 1px solid var(--border);
+      font-size: 0.88rem;
+      color: var(--muted);
+      line-height: 1.7;
+    }
+  </style>
+</head>
+<body class="teacher-page">
+  <header></header>
+
+  <div id="pinnedBannerContainer"></div>
+
+  <main class="container">
+    <div id="authSection" class="teacher-login-wrap">
+      <div class="panel">
+        <h2 style="margin-bottom:14px;">تسجيل دخول معلم</h2>
+        <form id="loginForm">
+          <div style="margin-bottom:12px;">
+            <label for="loginUser">اسم المستخدم</label>
+            <input id="loginUser" required placeholder="مثال: math_ahmed" />
+          </div>
+          <div style="margin-bottom:14px;">
+            <label for="loginPass">كلمة المرور</label>
+            <input id="loginPass" type="password" required placeholder="••••••••" />
+          </div>
+          <button class="btn" type="submit">دخول</button>
+          <div id="loginMsg" class="alert-box"></div>
+        </form>
+        <div class="demo-accounts-box">
+          حسابات تجريبية: <strong>math_ahmed</strong> / <strong>123</strong> • <strong>it_sami</strong> / <strong>123</strong> • <strong>bus_omar</strong> / <strong>123</strong>
+        </div>
+      </div>
+    </div>
+
+    <div id="teacherPortal" style="display:none;">
+      <div class="panel" style="margin-bottom:16px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;">
+        <div>
+          <h2>لوحة المعلم وإدارة الملفات</h2>
+          <p id="activeTeacherInfo" style="color:var(--muted);"></p>
+          <div id="teacherStats" class="counter-pill"></div>
+        </div>
+        <button id="logoutBtn" class="btn btn-sm btn-danger" type="button">تسجيل الخروج</button>
+      </div>
+
+      <div class="panel" style="margin-bottom:16px;">
+        <h3>نشر ورقة عمل أو امتحان أو ملخص</h3>
+        <form id="uploadForm">
+          <div class="fields" style="margin-bottom:12px;">
+            <div>
+              <label for="fTitle">عنوان الملف</label>
+              <input id="fTitle" required placeholder="مثال: امتحان الشهر الأول" />
+            </div>
+            <div>
+              <label for="fSubject">المادة المعتمدة</label>
+              <input id="fSubject" placeholder="اكتب اسم المادة..." />
+            </div>
+            <div>
+              <label for="fGrade">الصف / المسار الموكل</label>
+              <select id="fGrade"></select>
+            </div>
+            <div>
+              <label for="fType">نوع الملف</label>
+              <select id="fType">
+                <option value="ورقة عمل">ورقة عمل</option>
+                <option value="امتحان">امتحان</option>
+                <option value="ملخص">ملخص</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="fields" style="margin-bottom:12px;">
+            <div>
+              <label for="fAttachment">إرفاق ملف جاهز من الجهاز (PDF، صورة، أو مستند)</label>
+              <input id="fAttachment" type="file" accept=".pdf,.png,.jpg,.jpeg,.doc,.docx,.txt" />
+            </div>
+            <div>
+              <label for="fNotes">ملاحظات للطلبة</label>
+              <input id="fNotes" placeholder="مثال: يُسلّم الحل في الحصة القادمة" />
+            </div>
+          </div>
+
+          <div style="margin-bottom:12px;">
+            <label for="fContent">محتوى نصي أو أسئلة للمعاينة</label>
+            <textarea id="fContent" rows="3" placeholder="اكتب النص أو الأسئلة هنا..."></textarea>
+          </div>
+
+          <button class="btn" type="submit">نشر الملف</button>
+          <div id="uploadMsg" class="alert-box"></div>
+        </form>
+      </div>
+
+      <div id="editFileBox" class="panel featured-pin" style="display:none;margin-bottom:16px;">
+        <h3>تعديل ملف منشور</h3>
+        <form id="editFileForm">
+          <input id="editFileId" type="hidden" />
+          <div style="margin-bottom:12px;">
+            <label for="editFileTitle">العنوان</label>
+            <input id="editFileTitle" required />
+          </div>
+          <div style="margin-bottom:12px;">
+            <label for="editFileNotes">ملاحظات</label>
+            <input id="editFileNotes" />
+          </div>
+          <div style="margin-bottom:12px;">
+            <label for="editFileContent">المحتوى النصي</label>
+            <textarea id="editFileContent" rows="3"></textarea>
+          </div>
+          <div class="action-row">
+            <button class="btn btn-gold" type="submit">حفظ التعديلات</button>
+            <button id="cancelEditFileBtn" class="btn btn-ghost" type="button">إلغاء</button>
+          </div>
+          <div id="editFileMsg" class="alert-box"></div>
+        </form>
+      </div>
+
+      <div class="panel">
+        <h3>ملفاتي المنشورة</h3>
+        <div id="myFilesList" class="grid-3" style="margin-top:12px;margin-bottom:0;"></div>
+      </div>
+    </div>
+  </main>
+
+  <footer>
+    <div class="container">
+      <p>مدرسة القويسمة الثانوية الشاملة للبنين — إعداد الطالب كرم هاني حسين عبدالله • إعداد الطالب نعيم وسام نعيم غنايم</p>
+    </div>
+  </footer>
+
+  <script src="app.js"></script>
+  <script>
+    (function () {
+      const subjectInput = document.getElementById("fSubject");
+      if (subjectInput) {
+        subjectInput.readOnly = false;
+        subjectInput.removeAttribute("readonly");
+      }
+
+      window.addEventListener("pagehide", function () {
+        try {
+          const sessionKeys = [
+            "teacherLoggedIn",
+            "isTeacher",
+            "teacherAuth",
+            "currentTeacher",
+            "loggedInTeacher",
+            "activeTeacher",
+            "adminLoggedIn",
+            "isAdmin"
+          ];
+          sessionKeys.forEach(function (k) {
+            sessionStorage.removeItem(k);
+          });
+        } catch (e) {}
+      });
+    })();
+  </script>
+</body>
+</html>

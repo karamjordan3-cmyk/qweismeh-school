@@ -1,0 +1,317 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>لوحة الإدارة الشاملة — مدرسة القويسمة الثانوية الشاملة للبنين</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <header></header>
+
+  <div id="pinnedBannerContainer"></div>
+
+  <section class="hero-banner">
+    <div class="container">
+      <div class="hero-logo-wrap">
+        <img class="hero-logo" src="logo.jpg" alt="شعار مدرسة القويسمة الثانوية الشاملة للبنين" onerror="this.style.display='none';" />
+        <span class="hero-tag">إدارة المدرسة • تحقق برمز الهاتف • تحكم كامل</span>
+      </div>
+      <h1>لوحة الإدارة الشاملة</h1>
+      <p>
+        إدارة الأخبار والإعلانات، ملفات المعلمين وأوراق العمل والامتحانات، حسابات المعلمين ومساراتهم، السلايدر المتحرك، وبيانات دخول الإدارة ورقم الهاتف.
+      </p>
+    </div>
+  </section>
+
+  <main class="container">
+    <section id="adminAuthGate" class="panel" style="max-width:680px;margin:0 auto 32px;">
+      <h2>تسجيل دخول الإدارة والرمز المرسل للهاتف</h2>
+      <p style="color:var(--muted);font-size:0.92rem;margin-bottom:14px;">
+        البيانات الافتراضية: المستخدم <strong>admin</strong> • كلمة المرور <strong>1234</strong> • الهاتف <strong>0790000000</strong>
+      </p>
+
+      <form id="adminOtpStep1Form">
+        <div class="fields" style="margin-bottom:14px;">
+          <div>
+            <label for="gateAdminUser">اسم المستخدم</label>
+            <input id="gateAdminUser" required placeholder="admin" />
+          </div>
+          <div>
+            <label for="gateAdminPass">كلمة المرور</label>
+            <input id="gateAdminPass" type="password" required placeholder="••••••••" />
+          </div>
+          <div>
+            <label for="gateAdminPhone">رقم الهاتف لإرسال الرمز</label>
+            <input id="gateAdminPhone" required placeholder="0790000000" />
+          </div>
+        </div>
+        <button class="btn btn-gold" type="submit">إرسال رمز التحقق إلى الهاتف</button>
+        <div id="otpSendMsg" class="alert-box"></div>
+      </form>
+
+      <div id="otpVerifyBox" style="display:none;margin-top:18px;padding-top:16px;border-top:1px solid var(--border);">
+        <label for="gateOtpCode">أدخل رمز التحقق المكوّن من 6 أرقام</label>
+        <div class="action-row" style="align-items:center;">
+          <input id="gateOtpCode" maxlength="6" placeholder="123456" style="max-width:220px;" />
+          <button id="verifyOtpBtn" class="btn" type="button">تأكيد الرمز والدخول</button>
+        </div>
+        <div id="otpVerifyMsg" class="alert-box"></div>
+      </div>
+    </section>
+
+    <div id="fullAdminDashboard" style="display:none;">
+      <div class="panel" style="margin-bottom:24px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;">
+        <div>
+          <h2>مرحباً بك في لوحة الإدارة الشاملة</h2>
+          <p id="adminActiveMeta" style="color:var(--muted);font-size:0.92rem;"></p>
+        </div>
+        <button id="fullAdminLogoutBtn" class="btn btn-sm btn-danger" type="button">تسجيل الخروج</button>
+      </div>
+
+      <section class="panel" style="margin-bottom:24px;">
+        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:14px;">
+          <h3>إدارة صور ونصوص السلايدر المتحرك (الصفحة الرئيسية)</h3>
+          <button id="dashResetSlidesBtn" class="btn btn-sm btn-ghost" type="button">استعادة الشرائح الافتراضية</button>
+        </div>
+
+        <form id="dashAddSlideForm" style="margin-bottom:18px;">
+          <div class="fields" style="margin-bottom:12px;">
+            <div>
+              <label for="dashSlideBadge">الشارة / التصنيف العلوي</label>
+              <input id="dashSlideBadge" required placeholder="مثال: مشروع تعليمي • أكاديمي و BTEC" />
+            </div>
+            <div>
+              <label for="dashSlideTitle">عنوان الشريحة</label>
+              <input id="dashSlideTitle" required placeholder="مثال: من أجل مستقبل أفضل لطلبة القويسمة" />
+            </div>
+            <div>
+              <label for="dashSlideImgUrl">رابط أو اسم ملف الصورة (اختياري)</label>
+              <input id="dashSlideImgUrl" placeholder="مثال: slide1.jpg أو logo.jpg" />
+            </div>
+            <div>
+              <label for="dashSlideImgFile">أو رفع صورة من الجهاز</label>
+              <input id="dashSlideImgFile" type="file" accept="image/*" />
+            </div>
+          </div>
+          <div style="margin-bottom:12px;">
+            <label for="dashSlideDesc">نص الوصف</label>
+            <textarea id="dashSlideDesc" rows="2" required placeholder="اكتب وصف الشريحة هنا..."></textarea>
+          </div>
+          <button class="btn btn-sm" type="submit">إضافة شريحة للسلايدر</button>
+          <div id="dashSlideMsg" class="alert-box"></div>
+        </form>
+
+        <div id="dashEditSlideBox" style="display:none;margin-bottom:18px;padding:14px;border-radius:12px;background:var(--surface-tint);border:1px solid var(--border);">
+          <h4 style="margin-bottom:10px;color:var(--emerald-dark);">تعديل شريحة السلايدر</h4>
+          <form id="dashEditSlideForm">
+            <input id="dashEditSlideId" type="hidden" />
+            <div class="fields" style="margin-bottom:10px;">
+              <div>
+                <label for="dashEditSlideBadge">الشارة / التصنيف</label>
+                <input id="dashEditSlideBadge" required />
+              </div>
+              <div>
+                <label for="dashEditSlideTitle">العنوان</label>
+                <input id="dashEditSlideTitle" required />
+              </div>
+              <div>
+                <label for="dashEditSlideImgUrl">رابط أو اسم ملف الصورة</label>
+                <input id="dashEditSlideImgUrl" />
+              </div>
+              <div>
+                <label for="dashEditSlideImgFile">استبدال الصورة من الجهاز (اختياري)</label>
+                <input id="dashEditSlideImgFile" type="file" accept="image/*" />
+              </div>
+            </div>
+            <div style="margin-bottom:10px;">
+              <label for="dashEditSlideDesc">نص الوصف</label>
+              <textarea id="dashEditSlideDesc" rows="2" required></textarea>
+            </div>
+            <div class="action-row">
+              <button class="btn btn-sm btn-gold" type="submit">حفظ تعديل الشريحة</button>
+              <button id="dashCancelEditSlide" class="btn btn-sm btn-ghost" type="button">إلغاء</button>
+            </div>
+            <div id="dashEditSlideMsg" class="alert-box"></div>
+          </form>
+        </div>
+
+        <div id="dashSlidesTableWrap" class="table-scroll"></div>
+      </section>
+
+      <section class="panel" style="margin-bottom:24px;">
+        <h3>إدارة الأخبار والإعلانات</h3>
+        <form id="dashAddNewsForm" style="margin-bottom:18px;">
+          <div class="fields" style="margin-bottom:12px;">
+            <div>
+              <label for="dashNewsTitle">عنوان الخبر</label>
+              <input id="dashNewsTitle" required placeholder="عنوان الإعلان أو الخبر" />
+            </div>
+            <div>
+              <label for="dashNewsCat">التصنيف</label>
+              <select id="dashNewsCat">
+                <option value="إعلان رسمي">إعلان رسمي</option>
+                <option value="امتحانات">امتحانات</option>
+                <option value="أنشطة طلابية">أنشطة طلابية</option>
+              </select>
+            </div>
+            <div>
+              <label for="dashNewsExpires">تاريخ الأرشفة (اختياري)</label>
+              <input id="dashNewsExpires" type="date" />
+            </div>
+          </div>
+          <div style="margin-bottom:12px;">
+            <label style="display:inline-flex;align-items:center;gap:8px;cursor:pointer;">
+              <input id="dashNewsPinned" type="checkbox" style="width:auto;" />
+              تثبيت الخبر في أعلى القائمة
+            </label>
+          </div>
+          <div style="margin-bottom:12px;">
+            <label for="dashNewsBody">نص الخبر</label>
+            <textarea id="dashNewsBody" rows="2" required placeholder="تفاصيل الخبر..."></textarea>
+          </div>
+          <button class="btn btn-sm" type="submit">إضافة خبر</button>
+          <div id="dashNewsMsg" class="alert-box"></div>
+        </form>
+
+        <div id="dashEditNewsBox" style="display:none;margin-bottom:18px;padding:14px;border-radius:12px;background:var(--surface-tint);border:1px solid var(--border);">
+          <h4 style="margin-bottom:10px;color:var(--emerald-dark);">تعديل خبر</h4>
+          <form id="dashEditNewsForm">
+            <input id="dashEditNewsId" type="hidden" />
+            <div class="fields" style="margin-bottom:10px;">
+              <div>
+                <label for="dashEditNewsTitle">العنوان</label>
+                <input id="dashEditNewsTitle" required />
+              </div>
+              <div>
+                <label for="dashEditNewsCat">التصنيف</label>
+                <select id="dashEditNewsCat">
+                  <option value="إعلان رسمي">إعلان رسمي</option>
+                  <option value="امتحانات">امتحانات</option>
+                  <option value="أنشطة طلابية">أنشطة طلابية</option>
+                </select>
+              </div>
+              <div>
+                <label for="dashEditNewsExpires">تاريخ الأرشفة</label>
+                <input id="dashEditNewsExpires" type="date" />
+              </div>
+            </div>
+            <div style="margin-bottom:10px;">
+              <label for="dashEditNewsBody">النص</label>
+              <textarea id="dashEditNewsBody" rows="2" required></textarea>
+            </div>
+            <div class="action-row">
+              <button class="btn btn-sm btn-gold" type="submit">حفظ التعديل</button>
+              <button id="dashCancelEditNews" class="btn btn-sm btn-ghost" type="button">إلغاء</button>
+            </div>
+          </form>
+        </div>
+
+        <div id="dashNewsTableWrap" class="table-scroll"></div>
+      </section>
+
+      <section class="panel" style="margin-bottom:24px;">
+        <h3>إدارة أوراق العمل والامتحانات والملفات</h3>
+        <div id="dashEditFileBox" style="display:none;margin-bottom:16px;padding:14px;border-radius:12px;background:var(--surface-tint);border:1px solid var(--border);">
+          <h4 style="margin-bottom:10px;color:var(--emerald-dark);">تعديل ملف</h4>
+          <form id="dashEditFileForm">
+            <input id="dashEditFileId" type="hidden" />
+            <div class="fields" style="margin-bottom:10px;">
+              <div>
+                <label for="dashEditFileTitle">العنوان</label>
+                <input id="dashEditFileTitle" required />
+              </div>
+              <div>
+                <label for="dashEditFileGrade">الصف / المسار</label>
+                <select id="dashEditFileGrade"></select>
+              </div>
+              <div>
+                <label for="dashEditFileType">النوع</label>
+                <select id="dashEditFileType">
+                  <option value="ورقة عمل">ورقة عمل</option>
+                  <option value="امتحان">امتحان</option>
+                  <option value="ملخص">ملخص</option>
+                </select>
+              </div>
+            </div>
+            <div style="margin-bottom:10px;">
+              <label for="dashEditFileNotes">ملاحظات</label>
+              <input id="dashEditFileNotes" />
+            </div>
+            <div class="action-row">
+              <button class="btn btn-sm btn-gold" type="submit">حفظ تعديل الملف</button>
+              <button id="dashCancelEditFile" class="btn btn-sm btn-ghost" type="button">إلغاء</button>
+            </div>
+          </form>
+        </div>
+        <div id="dashFilesTableWrap" class="table-scroll"></div>
+      </section>
+
+      <section class="panel" style="margin-bottom:24px;">
+        <h3>إدارة حسابات المعلمين وصلاحيات المسارات</h3>
+        <form id="dashAddTeacherForm" style="margin-bottom:18px;">
+          <div class="fields" style="margin-bottom:12px;">
+            <div>
+              <label for="dashTName">اسم المعلم</label>
+              <input id="dashTName" required placeholder="مثال: أ. رامي يوسف" />
+            </div>
+            <div>
+              <label for="dashTSubject">المادة الدراسية</label>
+              <input id="dashTSubject" required placeholder="مثال: الفيزياء" />
+            </div>
+            <div>
+              <label for="dashTUser">اسم المستخدم</label>
+              <input id="dashTUser" required placeholder="phys_rami" />
+            </div>
+            <div>
+              <label for="dashTPass">كلمة المرور</label>
+              <input id="dashTPass" required placeholder="123" />
+            </div>
+          </div>
+          <div style="margin-bottom:12px;">
+            <label>المسارات / الصفوف الموكلة</label>
+            <div id="dashTGradesBox" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:6px;background:var(--surface-tint);padding:10px;border-radius:12px;border:1px solid var(--border);"></div>
+          </div>
+          <button class="btn btn-sm" type="submit">إضافة حساب معلم</button>
+          <div id="dashTeacherMsg" class="alert-box"></div>
+        </form>
+
+        <div id="dashTeachersTableWrap" class="table-scroll"></div>
+      </section>
+
+      <section class="panel">
+        <h3>تحديث بيانات دخول الإدارة ورقم الهاتف</h3>
+        <form id="dashUpdateAdminForm" class="fields" style="align-items:end;margin-top:12px;">
+          <div>
+            <label for="dashAdminUserInput">اسم المستخدم الجديد</label>
+            <input id="dashAdminUserInput" required />
+          </div>
+          <div>
+            <label for="dashAdminPassInput">كلمة المرور الجديدة</label>
+            <input id="dashAdminPassInput" type="password" required placeholder="4 أحرف على الأقل" />
+          </div>
+          <div>
+            <label for="dashAdminPhoneInput">رقم الهاتف المعتمد لرمز التحقق</label>
+            <input id="dashAdminPhoneInput" required />
+          </div>
+          <div>
+            <button class="btn btn-navy" type="submit">حفظ بيانات الإدارة</button>
+          </div>
+        </form>
+        <div id="dashAdminSaveMsg" class="alert-box"></div>
+      </section>
+    </div>
+  </main>
+
+  <footer>
+    <div class="container">
+      <p>مدرسة القويسمة الثانوية الشاملة للبنين — إعداد الطالب نعيم غنايم</p>
+    </div>
+  </footer>
+
+  <script src="app.js"></script>
+</body>
+</html>

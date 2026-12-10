@@ -1,0 +1,960 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>حاسبة معدل BTEC — مدرسة القويسمة الثانوية الشاملة للبنين</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+  <style>
+    :root {
+      --calc-primary: #1d4ed8;
+      --calc-primary-dark: #1e3a8a;
+      --calc-primary-soft: #eff6ff;
+      --calc-accent: #0284c7;
+      --calc-accent-soft: #e0f2fe;
+      --calc-success: #0f766e;
+      --calc-success-soft: #f0fdfa;
+      --calc-warn: #b45309;
+      --calc-warn-soft: #fffbeb;
+    }
+
+    .btec-calc-scope .sec-title {
+      font-size: 1.35rem;
+      font-weight: 800;
+      color: var(--ink);
+      margin-bottom: 6px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .btec-calc-scope .step-chip {
+      width: 32px;
+      height: 32px;
+      border-radius: 9px;
+      background: linear-gradient(135deg, var(--calc-primary), var(--calc-accent));
+      color: #ffffff;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.92rem;
+      font-weight: 800;
+      box-shadow: 0 4px 10px rgba(29, 78, 216, 0.22);
+    }
+
+    .btec-calc-scope .sec-desc {
+      color: var(--muted);
+      font-size: 0.95rem;
+      line-height: 1.75;
+      margin-bottom: 18px;
+    }
+
+    .btec-calc-scope .rules-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 14px;
+      margin-bottom: 14px;
+    }
+
+    @media (max-width: 768px) {
+      .btec-calc-scope .rules-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .btec-calc-scope .rule-box {
+      background: linear-gradient(180deg, #ffffff 0%, var(--calc-primary-soft) 100%);
+      border: 1px solid #bfdbfe;
+      border-right: 5px solid var(--calc-primary);
+      border-radius: var(--radius);
+      padding: 18px;
+      box-shadow: 0 4px 14px rgba(29, 78, 216, 0.06);
+    }
+
+    .btec-calc-scope .rules-grid .rule-box:nth-child(2n) {
+      background: linear-gradient(180deg, #ffffff 0%, var(--calc-accent-soft) 100%);
+      border-color: #bae6fd;
+      border-right-color: var(--calc-accent);
+    }
+
+    .btec-calc-scope .rule-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+
+    .btec-calc-scope .rule-head h3 {
+      font-size: 1rem;
+      font-weight: 800;
+      color: var(--calc-primary-dark);
+    }
+
+    .btec-calc-scope .tag-official {
+      background: #dbeafe;
+      color: var(--calc-primary-dark);
+      border: 1px solid #93c5fd;
+      font-size: 0.76rem;
+      padding: 2px 10px;
+      border-radius: 999px;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+
+    .btec-calc-scope .rule-box p {
+      color: var(--ink);
+      font-size: 0.9rem;
+      line-height: 1.65;
+    }
+
+    .btec-calc-scope .info-callout {
+      background: var(--calc-warn-soft);
+      border: 1px solid #fde68a;
+      border-right: 5px solid #d97706;
+      border-radius: var(--radius);
+      padding: 14px 18px;
+      margin-bottom: 26px;
+      font-size: 0.9rem;
+      color: var(--ink);
+    }
+
+    .btec-calc-scope .info-callout strong {
+      color: var(--calc-warn);
+      display: block;
+      margin-bottom: 4px;
+    }
+
+    .btec-calc-scope .legend-row {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: flex-end;
+      gap: 8px;
+      margin-bottom: 16px;
+    }
+
+    .btec-calc-scope .legend-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      background: #ffffff;
+      border: 1px solid #cbd5e1;
+      padding: 6px 13px;
+      border-radius: 999px;
+      font-size: 0.84rem;
+      font-weight: 700;
+      color: var(--ink);
+      box-shadow: 0 2px 6px rgba(15, 41, 66, 0.04);
+    }
+
+    .btec-calc-scope .badge-dot {
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      color: #ffffff;
+      font-size: 0.75rem;
+      font-weight: 800;
+    }
+
+    .btec-calc-scope .dot-d { background: #0d9488; }
+    .btec-calc-scope .dot-m { background: #2563eb; }
+    .btec-calc-scope .dot-p { background: #d97706; }
+    .btec-calc-scope .dot-u { background: #dc2626; }
+
+    .btec-calc-scope .calc-grid {
+      display: grid;
+      grid-template-columns: 320px minmax(0, 1fr);
+      gap: 22px;
+      align-items: start;
+    }
+
+    @media (max-width: 980px) {
+      .btec-calc-scope .calc-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .btec-calc-scope .summary-panel {
+      background: linear-gradient(180deg, #ffffff 0%, var(--calc-primary-soft) 100%);
+      border: 1px solid #93c5fd;
+      border-top: 5px solid var(--calc-primary);
+      border-radius: var(--radius);
+      padding: 22px;
+      position: sticky;
+      top: 84px;
+      text-align: center;
+      box-shadow: 0 10px 26px rgba(29, 78, 216, 0.1);
+    }
+
+    .btec-calc-scope .summary-label {
+      color: var(--calc-primary-dark);
+      font-size: 0.9rem;
+      font-weight: 800;
+    }
+
+    .btec-calc-scope .summary-num {
+      font-size: 2.8rem;
+      font-weight: 800;
+      color: var(--calc-primary);
+      line-height: 1.15;
+      margin-top: 4px;
+    }
+
+    .btec-calc-scope .summary-sub {
+      color: var(--muted);
+      font-size: 0.86rem;
+      margin-bottom: 12px;
+      font-weight: 700;
+    }
+
+    .btec-calc-scope .meter {
+      height: 9px;
+      background: #dbeafe;
+      border: 1px solid #bfdbfe;
+      border-radius: 999px;
+      overflow: hidden;
+      margin-bottom: 16px;
+    }
+
+    .btec-calc-scope .meter-fill {
+      height: 100%;
+      background: linear-gradient(90deg, var(--calc-primary), #0d9488);
+      transition: width 0.25s ease;
+    }
+
+    .btec-calc-scope .parts-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+
+    .btec-calc-scope .part-cell {
+      background: #ffffff;
+      border: 1px solid #bfdbfe;
+      border-radius: 10px;
+      padding: 9px 6px;
+    }
+
+    .btec-calc-scope .part-cell .t { font-size: 0.76rem; color: var(--muted); font-weight: 700; }
+    .btec-calc-scope .part-cell .v { font-size: 0.96rem; font-weight: 800; color: var(--calc-primary-dark); }
+    .btec-calc-scope .part-cell .s { font-size: 0.72rem; color: var(--muted); }
+
+    .btec-calc-scope .goal-msg {
+      font-size: 0.85rem;
+      font-weight: 700;
+      color: var(--calc-success);
+      background: var(--calc-success-soft);
+      border: 1px solid #99f6e4;
+      border-radius: 10px;
+      padding: 8px 10px;
+      margin-bottom: 14px;
+      line-height: 1.6;
+    }
+
+    .btec-calc-scope .goal-box {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 14px;
+      padding: 8px 10px;
+      background: #ffffff;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      font-size: 0.88rem;
+      font-weight: 700;
+      color: var(--ink);
+    }
+
+    .btec-calc-scope .goal-box input {
+      width: 84px;
+      background: var(--calc-primary-soft);
+      border: 1px solid #93c5fd;
+      border-radius: 8px;
+      padding: 6px 8px;
+      color: var(--calc-primary-dark);
+      text-align: center;
+      font-weight: 800;
+      font-family: inherit;
+    }
+
+    .btec-calc-scope .panel-btns {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .btec-calc-scope .stage-card,
+    .btec-calc-scope .common-panel,
+    .btec-calc-scope .g10-note {
+      background: #ffffff;
+      border: 1px solid var(--border);
+      border-right: 5px solid var(--calc-primary);
+      border-radius: var(--radius);
+      padding: 20px;
+      margin-bottom: 20px;
+      box-shadow: 0 4px 16px rgba(15, 41, 66, 0.05);
+    }
+
+    .btec-calc-scope .common-panel {
+      border-right-color: var(--calc-accent);
+    }
+
+    .btec-calc-scope .g10-note {
+      border-right-color: #0d9488;
+      background: linear-gradient(180deg, #ffffff 0%, var(--calc-success-soft) 100%);
+    }
+
+    .btec-calc-scope .stage-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 12px;
+      margin-bottom: 16px;
+      padding-bottom: 12px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .btec-calc-scope .stage-top h3 {
+      font-size: 1.12rem;
+      font-weight: 800;
+      color: var(--calc-primary-dark);
+    }
+
+    .btec-calc-scope .stage-top p {
+      font-size: 0.86rem;
+      color: var(--muted);
+    }
+
+    .btec-calc-scope .stage-metrics {
+      text-align: left;
+      background: var(--calc-primary-soft);
+      border: 1px solid #bfdbfe;
+      border-radius: 10px;
+      padding: 8px 12px;
+    }
+
+    .btec-calc-scope .stage-metrics .avg {
+      font-size: 1.2rem;
+      font-weight: 800;
+      color: var(--calc-primary);
+    }
+
+    .btec-calc-scope .stage-metrics .pts {
+      font-size: 0.84rem;
+      color: var(--calc-success);
+      font-weight: 800;
+    }
+
+    .btec-calc-scope .u-row {
+      background: #f8fafc;
+      border: 1px solid #dbeafe;
+      border-radius: 10px;
+      padding: 12px 14px;
+      margin-bottom: 10px;
+      display: grid;
+      grid-template-columns: 1.9fr 0.8fr 0.95fr auto auto;
+      gap: 12px;
+      align-items: center;
+    }
+
+    @media (max-width: 820px) {
+      .btec-calc-scope .u-row {
+        grid-template-columns: 1fr 1fr;
+      }
+      .btec-calc-scope .u-name-col { grid-column: 1 / -1; }
+      .btec-calc-scope .u-grades { grid-column: 1 / -1; }
+    }
+
+    .btec-calc-scope .u-code {
+      font-size: 0.76rem;
+      color: var(--calc-primary);
+      font-weight: 800;
+    }
+
+    .btec-calc-scope .u-name-input {
+      width: 100%;
+      background: transparent;
+      border: none;
+      color: var(--ink);
+      font-family: inherit;
+      font-size: 0.94rem;
+      font-weight: 700;
+      outline: none;
+    }
+
+    .btec-calc-scope .u-hours {
+      text-align: center;
+    }
+
+    .btec-calc-scope .u-hours select {
+      background: #ffffff;
+      border: 1px solid #93c5fd;
+      color: var(--calc-primary-dark);
+      border-radius: 8px;
+      padding: 5px 8px;
+      font-size: 0.84rem;
+      font-weight: 700;
+      font-family: inherit;
+    }
+
+    .btec-calc-scope .u-hours small {
+      display: block;
+      font-size: 0.72rem;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+
+    .btec-calc-scope .u-weight {
+      text-align: center;
+      font-size: 0.86rem;
+      font-weight: 800;
+      color: var(--calc-primary-dark);
+      background: #eff6ff;
+      border: 1px solid #dbeafe;
+      border-radius: 8px;
+      padding: 6px;
+    }
+
+    .btec-calc-scope .u-weight small {
+      display: block;
+      color: var(--muted);
+      font-size: 0.7rem;
+      font-weight: 500;
+    }
+
+    .btec-calc-scope .u-grades {
+      display: flex;
+      gap: 6px;
+    }
+
+    .btec-calc-scope .g-btn {
+      width: 34px;
+      height: 34px;
+      border-radius: 8px;
+      border: 1px solid #cbd5e1;
+      background: #ffffff;
+      color: var(--ink);
+      font-weight: 800;
+      font-family: inherit;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .btec-calc-scope .g-btn.sel-D { background: #0d9488; color: #fff; border-color: #0d9488; }
+    .btec-calc-scope .g-btn.sel-M { background: #2563eb; color: #fff; border-color: #2563eb; }
+    .btec-calc-scope .g-btn.sel-P { background: #d97706; color: #fff; border-color: #d97706; }
+    .btec-calc-scope .g-btn.sel-U { background: #dc2626; color: #fff; border-color: #dc2626; }
+
+    .btec-calc-scope .u-pts {
+      font-weight: 800;
+      color: var(--calc-success);
+      background: var(--calc-success-soft);
+      border: 1px solid #99f6e4;
+      border-radius: 8px;
+      padding: 6px 8px;
+      font-size: 0.88rem;
+      min-width: 66px;
+      text-align: center;
+    }
+
+    .btec-calc-scope .stage-foot {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-top: 12px;
+      font-size: 0.85rem;
+      font-weight: 700;
+      color: var(--muted);
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .btec-calc-scope .common-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 16px;
+      flex-wrap: wrap;
+    }
+
+    .btec-calc-scope .common-score {
+      font-size: 1.45rem;
+      font-weight: 800;
+      color: var(--calc-primary);
+      background: var(--calc-primary-soft);
+      border: 1px solid #bfdbfe;
+      border-radius: 10px;
+      padding: 6px 14px;
+    }
+
+    .btec-calc-scope .common-score span {
+      font-size: 0.9rem;
+      color: var(--muted);
+    }
+
+    .btec-calc-scope .common-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+    }
+
+    @media (max-width: 720px) {
+      .btec-calc-scope .common-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .btec-calc-scope .sub-card {
+      background: #f8fafc;
+      border: 1px solid #bfdbfe;
+      border-radius: 10px;
+      padding: 14px;
+    }
+
+    .btec-calc-scope .sub-head {
+      display: flex;
+      justify-content: space-between;
+      margin-bottom: 8px;
+      font-size: 0.9rem;
+      color: var(--calc-primary-dark);
+    }
+
+    .btec-calc-scope .sub-head span {
+      color: var(--muted);
+      font-size: 0.78rem;
+      font-weight: 700;
+    }
+
+    .btec-calc-scope .sub-input {
+      width: 100%;
+      background: #ffffff;
+      border: 1px solid #93c5fd;
+      border-radius: 8px;
+      padding: 8px;
+      color: var(--ink);
+      text-align: center;
+      font-weight: 800;
+      font-size: 1rem;
+      font-family: inherit;
+      outline: none;
+    }
+
+    .btec-calc-scope .sub-input:focus {
+      border-color: var(--calc-primary);
+      box-shadow: 0 0 0 3px rgba(29, 78, 216, 0.12);
+    }
+
+    .btec-calc-scope .sub-pts {
+      text-align: left;
+      color: var(--calc-success);
+      font-size: 0.84rem;
+      font-weight: 800;
+      margin-top: 6px;
+    }
+
+    .btec-calc-scope .g10-note strong {
+      display: block;
+      color: var(--calc-success);
+      font-size: 1rem;
+      margin-bottom: 4px;
+    }
+
+    .btec-calc-scope .g10-note p {
+      color: var(--ink);
+      font-size: 0.9rem;
+      line-height: 1.65;
+    }
+
+    @media print {
+      header, #pinnedBannerContainer, footer, .panel-btns, .add-btn { display: none !important; }
+      body { background: #fff; color: #000; }
+    }
+  </style>
+</head>
+<body>
+  <header></header>
+
+  <div id="pinnedBannerContainer"></div>
+
+  <section class="hero-banner">
+    <div class="container">
+      <h1>حاسبة معدل BTEC</h1>
+      <p>مدرسة القويسمة الثانوية الشاملة للبنين — احسب معدلك التقديري لبرنامج BTEC بناءً على وحدات الأول ثانوي والتوجيهي والمواد المشتركة بسهولة.</p>
+    </div>
+  </section>
+
+  <main class="container btec-calc-scope">
+    <section>
+      <h2 class="sec-title"><span class="step-chip">1</span> كيف يُحسب معدل BTEC؟</h2>
+      <p class="sec-desc">
+        المعدل النهائي = 70% من وحدات التخصص بالأول ثانوي والتوجيهي + 30% من امتحان المواد المشتركة. الصف العاشر (Level 2) سنة تأسيسية لازمة للنجاح ولا تدخل في حساب المعدل.
+      </p>
+
+      <div class="rules-grid">
+        <div class="rule-box">
+          <div class="rule-head">
+            <h3>70% تخصص و30% مواد مشتركة</h3>
+            <span class="tag-official">رسمي</span>
+          </div>
+          <p>70% من وحدات الأول ثانوي والتوجيهي، و30% من اللغة العربية واللغة الإنجليزية والتربية الإسلامية وتاريخ الأردن.</p>
+        </div>
+
+        <div class="rule-box">
+          <div class="rule-head">
+            <h3>الوحدة الأكبر وزنها أكبر</h3>
+            <span class="tag-official">رسمي</span>
+          </div>
+          <p>الوحدة ذات الساعات الأعلى تساهم بنسبة أكبر في معدل المرحلة: مجموع (قيمة الدرجة × ساعات الوحدة) ÷ مجموع الساعات.</p>
+        </div>
+
+        <div class="rule-box">
+          <div class="rule-head">
+            <h3>35% لكل سنة وقيم الدرجات</h3>
+            <span class="tag-official">رسمي</span>
+          </div>
+          <p>35% للأول ثانوي و35% للتوجيهي. قيمة كل درجة: Distinction = 100، Merit = 80، Pass = 60، U = 0.</p>
+        </div>
+
+        <div class="rule-box">
+          <div class="rule-head">
+            <h3>أوزان المواد المشتركة</h3>
+            <span class="tag-official">رسمي</span>
+          </div>
+          <p>العربي 10% (من 100)، الإنجليزي 10% (من 100)، التربية الإسلامية 6% (من 60)، تاريخ الأردن 4% (من 40).</p>
+        </div>
+      </div>
+
+      <div class="info-callout">
+        <strong>تنويه مهم</strong>
+        النتيجة تقديرية لأغراض التخطيط والمتابعة، ويُعتمد المعدل الرسمي الصادر عن الجهات التعليمية المختصة.
+      </div>
+    </section>
+
+    <div class="legend-row">
+      <div class="legend-pill"><span class="badge-dot dot-d">D</span> Distinction = 100</div>
+      <div class="legend-pill"><span class="badge-dot dot-m">M</span> Merit = 80</div>
+      <div class="legend-pill"><span class="badge-dot dot-p">P</span> Pass = 60</div>
+      <div class="legend-pill"><span class="badge-dot dot-u">U</span> راسب (Unclassified) = 0</div>
+    </div>
+
+    <div class="calc-grid">
+      <aside class="summary-panel">
+        <div class="summary-label">معدلك التقديري</div>
+        <div class="summary-num" id="final-avg">100.00</div>
+        <div class="summary-sub">/ 100</div>
+
+        <div class="meter">
+          <div class="meter-fill" id="meter-fill" style="width: 100%;"></div>
+        </div>
+
+        <div class="parts-grid">
+          <div class="part-cell">
+            <div class="t">الأول ثانوي</div>
+            <div class="v" id="sum-g11">35.00</div>
+            <div class="s">/ 35.00</div>
+          </div>
+          <div class="part-cell">
+            <div class="t">التوجيهي</div>
+            <div class="v" id="sum-g12">35.00</div>
+            <div class="s">/ 35.00</div>
+          </div>
+          <div class="part-cell">
+            <div class="t">المشتركة</div>
+            <div class="v" id="sum-common">30.00</div>
+            <div class="s">/ 30.00</div>
+          </div>
+        </div>
+
+        <div class="goal-msg" id="goal-msg">كل علاماتك معبأة. هذا معدلك التقديري الكامل.</div>
+
+        <div class="goal-box">
+          <label for="target-score">معدلك المستهدف</label>
+          <input type="number" id="target-score" min="0" max="100" value="85" oninput="recalc()" />
+        </div>
+
+        <div class="panel-btns">
+          <button type="button" class="btn btn-sm btn-ghost" onclick="window.print()">طباعة / PDF</button>
+          <button type="button" class="btn btn-sm btn-ghost" onclick="clearGrades()">مسح العلامات</button>
+        </div>
+      </aside>
+
+      <div>
+        <h2 class="sec-title"><span class="step-chip">2</span> اختر درجة كل وحدة</h2>
+
+        <div class="stage-card">
+          <div class="stage-top">
+            <div>
+              <h3>الأول ثانوي • Level 3 السنة الأولى</h3>
+              <p>وزنها 35% من المعدل النهائي</p>
+            </div>
+            <div class="stage-metrics">
+              <div class="avg" id="g11-avg">100.0 / 100</div>
+              <div class="pts" id="g11-pts">35 / 35.00</div>
+            </div>
+          </div>
+          <div id="units-g11"></div>
+          <div class="stage-foot">
+            <span id="g11-meta">ساعات المرحلة: 360 • 5/5 وحدة معبأة</span>
+            <button type="button" class="btn btn-sm btn-ghost add-btn" onclick="addUnit('g11')">+ أضف وحدة</button>
+          </div>
+        </div>
+
+        <div class="stage-card">
+          <div class="stage-top">
+            <div>
+              <h3>التوجيهي • Level 3 السنة الثانية</h3>
+              <p>وزنها 35% من المعدل النهائي</p>
+            </div>
+            <div class="stage-metrics">
+              <div class="avg" id="g12-avg">100.0 / 100</div>
+              <div class="pts" id="g12-pts">35 / 35.00</div>
+            </div>
+          </div>
+          <div id="units-g12"></div>
+          <div class="stage-foot">
+            <span id="g12-meta">ساعات المرحلة: 360 • 4/4 وحدة معبأة</span>
+            <button type="button" class="btn btn-sm btn-ghost add-btn" onclick="addUnit('g12')">+ أضف وحدة</button>
+          </div>
+        </div>
+
+        <section class="common-panel">
+          <div class="common-top">
+            <div>
+              <h2 class="sec-title" style="margin-bottom: 4px;"><span class="step-chip">3</span> علامات المواد المشتركة</h2>
+              <p class="sec-desc" style="margin-bottom: 0;">أدخل علامتك في كل مادة من علامتها الكاملة لتحويلها تلقائياً إلى وزنها النسبي.</p>
+            </div>
+            <div class="common-score" id="common-total">30.00 <span>/ 30</span></div>
+          </div>
+
+          <div class="common-grid">
+            <div class="sub-card">
+              <div class="sub-head">
+                <strong>اللغة العربية</strong>
+                <span>من 100 • وزنها 10%</span>
+              </div>
+              <input type="number" class="sub-input" id="s-ar" min="0" max="100" value="100" oninput="recalc()" />
+              <div class="sub-pts" id="p-ar">+10.00 نقطة</div>
+            </div>
+
+            <div class="sub-card">
+              <div class="sub-head">
+                <strong>اللغة الإنجليزية</strong>
+                <span>من 100 • وزنها 10%</span>
+              </div>
+              <input type="number" class="sub-input" id="s-en" min="0" max="100" value="100" oninput="recalc()" />
+              <div class="sub-pts" id="p-en">+10.00 نقطة</div>
+            </div>
+
+            <div class="sub-card">
+              <div class="sub-head">
+                <strong>التربية الإسلامية</strong>
+                <span>من 60 • وزنها 6%</span>
+              </div>
+              <input type="number" class="sub-input" id="s-isl" min="0" max="60" value="60" oninput="recalc()" />
+              <div class="sub-pts" id="p-isl">+6.00 نقطة</div>
+            </div>
+
+            <div class="sub-card">
+              <div class="sub-head">
+                <strong>تاريخ الأردن</strong>
+                <span>من 40 • وزنها 4%</span>
+              </div>
+              <input type="number" class="sub-input" id="s-his" min="0" max="40" value="40" oninput="recalc()" />
+              <div class="sub-pts" id="p-his">+4.00 نقطة</div>
+            </div>
+          </div>
+        </section>
+
+        <div class="g10-note">
+          <strong>الصف العاشر (Level 2)</strong>
+          <p>سنة تأسيسية في برنامج BTEC؛ النجاح فيها مطلوب ولا تدخل نقاطها ضمن حساب المعدل النهائي.</p>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <footer>
+    <div class="container">
+      <p>مدرسة القويسمة الثانوية الشاملة للبنين — إعداد الطالب كرم هاني حسين عبدالله • إعداد الطالب نعيم وسام نعيم غنايم</p>
+    </div>
+  </footer>
+
+  <script src="app.js"></script>
+  <script>
+    const GRADE_VALS = { D: 100, M: 80, P: 60, U: 0 };
+
+    const data = {
+      g11: [
+        { code: "U01", name: "أنظمة تكنولوجيا المعلومات: الإستراتيجية والإدارة والبنية الأساسية", hours: 120, grade: "D" },
+        { code: "U02", name: "تطوير ألعاب الحاسوب", hours: 60, grade: "D" },
+        { code: "U03", name: "تطوير تطبيقات الأجهزة المحمولة", hours: 60, grade: "D" },
+        { code: "U04", name: "تطوير المواقع الإلكترونية", hours: 60, grade: "D" },
+        { code: "U05", name: "الدعم الفني لتكنولوجيا المعلومات والإدارة", hours: 60, grade: "D" }
+      ],
+      g12: [
+        { code: "U01", name: "الأمن السيبراني", hours: 120, grade: "D" },
+        { code: "U02", name: "البرمجة", hours: 90, grade: "D" },
+        { code: "U03", name: "إدارة المشاريع", hours: 90, grade: "D" },
+        { code: "U04", name: "الذكاء الاصطناعي", hours: 60, grade: "D" }
+      ]
+    };
+
+    function renderStage(key) {
+      const wrap = document.getElementById(`units-${key}`);
+      const totalHours = data[key].reduce((s, u) => s + u.hours, 0);
+      wrap.innerHTML = "";
+
+      data[key].forEach((u, i) => {
+        const gVal = u.grade ? GRADE_VALS[u.grade] : 0;
+        const share100 = totalHours > 0 ? (u.hours / totalHours) * 100 : 0;
+        const contrib = totalHours > 0 ? ((gVal * u.hours) / totalHours) * 0.35 : 0;
+
+        const row = document.createElement("div");
+        row.className = "u-row";
+        row.innerHTML = `
+          <div class="u-name-col">
+            <div class="u-code">${u.code}</div>
+            <input type="text" class="u-name-input" value="${u.name}" onchange="data['${key}'][${i}].name = this.value" />
+          </div>
+          <div class="u-hours">
+            <select onchange="changeHours('${key}', ${i}, Number(this.value))">
+              <option value="60" ${u.hours === 60 ? "selected" : ""}>60 ساعة</option>
+              <option value="90" ${u.hours === 90 ? "selected" : ""}>90 ساعة</option>
+              <option value="120" ${u.hours === 120 ? "selected" : ""}>120 ساعة</option>
+            </select>
+            <small>الساعات</small>
+          </div>
+          <div class="u-weight">
+            ${share100.toFixed(2)} من 100
+            <small>وزنها من معدلك</small>
+          </div>
+          <div class="u-grades">
+            ${["U", "P", "M", "D"].map(g => `
+              <button type="button" class="g-btn ${u.grade === g ? `sel-${g}` : ""}" onclick="pickGrade('${key}', ${i}, '${g}')">${g}</button>
+            `).join("")}
+          </div>
+          <div class="u-pts">${contrib.toFixed(2)}+</div>
+        `;
+        wrap.appendChild(row);
+      });
+    }
+
+    function changeHours(key, i, hrs) {
+      data[key][i].hours = hrs;
+      renderStage(key);
+      recalc();
+    }
+
+    function pickGrade(key, i, g) {
+      data[key][i].grade = g;
+      renderStage(key);
+      recalc();
+    }
+
+    function addUnit(key) {
+      const idx = data[key].length + 1;
+      data[key].push({
+        code: `U${String(idx).padStart(2, "0")}`,
+        name: `وحدة إضافية ${idx}`,
+        hours: 60,
+        grade: "D"
+      });
+      renderStage(key);
+      recalc();
+    }
+
+    function clearGrades() {
+      ["g11", "g12"].forEach(k => {
+        data[k].forEach(u => { u.grade = null; });
+        renderStage(k);
+      });
+      ["s-ar", "s-en", "s-isl", "s-his"].forEach(id => {
+        document.getElementById(id).value = "";
+      });
+      recalc();
+    }
+
+    function evalStage(key) {
+      const list = data[key];
+      const hrs = list.reduce((s, u) => s + u.hours, 0);
+      let weighted = 0;
+      let filled = 0;
+
+      list.forEach(u => {
+        if (u.grade !== null) {
+          filled++;
+          weighted += (GRADE_VALS[u.grade] ?? 0) * u.hours;
+        }
+      });
+
+      const avg100 = hrs > 0 ? weighted / hrs : 0;
+      const pts35 = avg100 * 0.35;
+
+      document.getElementById(`${key}-avg`).textContent = `${avg100.toFixed(1)} / 100`;
+      document.getElementById(`${key}-pts`).textContent = `${pts35.toFixed(2)} / 35.00`;
+      document.getElementById(`${key}-meta`).textContent = `ساعات المرحلة: ${hrs} • ${filled}/${list.length} وحدة معبأة`;
+      return pts35;
+    }
+
+    function evalCommon() {
+      const ar = Math.min(100, Math.max(0, Number(document.getElementById("s-ar").value) || 0));
+      const en = Math.min(100, Math.max(0, Number(document.getElementById("s-en").value) || 0));
+      const isl = Math.min(60, Math.max(0, Number(document.getElementById("s-isl").value) || 0));
+      const his = Math.min(40, Math.max(0, Number(document.getElementById("s-his").value) || 0));
+
+      const pAr = (ar / 100) * 10;
+      const pEn = (en / 100) * 10;
+      const pIsl = (isl / 60) * 6;
+      const pHis = (his / 40) * 4;
+
+      document.getElementById("p-ar").textContent = `+${pAr.toFixed(2)} نقطة`;
+      document.getElementById("p-en").textContent = `+${pEn.toFixed(2)} نقطة`;
+      document.getElementById("p-isl").textContent = `+${pIsl.toFixed(2)} نقطة`;
+      document.getElementById("p-his").textContent = `+${pHis.toFixed(2)} نقطة`;
+
+      const sum = pAr + pEn + pIsl + pHis;
+      document.getElementById("common-total").innerHTML = `${sum.toFixed(2)} <span>/ 30</span>`;
+      return sum;
+    }
+
+    function recalc() {
+      const p11 = evalStage("g11");
+      const p12 = evalStage("g12");
+      const pCom = evalCommon();
+      const total = p11 + p12 + pCom;
+
+      document.getElementById("final-avg").textContent = total.toFixed(2);
+      document.getElementById("sum-g11").textContent = p11.toFixed(2);
+      document.getElementById("sum-g12").textContent = p12.toFixed(2);
+      document.getElementById("sum-common").textContent = pCom.toFixed(2);
+      document.getElementById("meter-fill").style.width = `${Math.min(100, Math.max(0, total))}%`;
+
+      const target = Number(document.getElementById("target-score").value) || 0;
+      const msg = document.getElementById("goal-msg");
+      if (total >= target) {
+        msg.textContent = `معدلك التقديري أعلى أو يساوي هدفك (${target}).`;
+        msg.style.color = "var(--calc-success)";
+        msg.style.background = "var(--calc-success-soft)";
+        msg.style.borderColor = "#99f6e4";
+      } else {
+        msg.textContent = `ينقصك ${(target - total).toFixed(2)} نقطة للوصول إلى هدفك (${target}).`;
+        msg.style.color = "var(--calc-warn)";
+        msg.style.background = "var(--calc-warn-soft)";
+        msg.style.borderColor = "#fde68a";
+      }
+    }
+
+    renderStage("g11");
+    renderStage("g12");
+    recalc();
+  </script>
+</body>
+</html>
